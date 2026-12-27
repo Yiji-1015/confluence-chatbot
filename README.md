@@ -2,6 +2,24 @@
 
 Confluence 문서를 수집해 Elasticsearch에 색인하고, 하이브리드 검색 결과를 근거로 답변하는 사내 문서 챗봇입니다.
 
+![노트북 고장 문의처를 묻고 출처와 함께 답변을 받은 화면](docs/images/chat-demo.png)
+
+*화면 속 문서는 시연용으로 만든 가상 문서입니다.*
+
+## 기술 스택
+
+| 영역 | 기술 |
+|---|---|
+| 백엔드 | Java 21, Spring Boot 4, Spring Data JPA, Flyway |
+| AI 서버 | Python 3.12, FastAPI |
+| 검색 | Elasticsearch 8.15 (Nori, kNN) |
+| 데이터 | PostgreSQL 16, Redis 7 |
+| LLM | LiteLLM, DeepSeek, OpenAI (GPT-4o, 임베딩) |
+| 모니터링 | Prometheus, Grafana, Langfuse |
+| 실행 환경 | Docker Compose |
+
+Spring Boot는 대화방과 대화 기록을 관리하고 AI 서버를 호출합니다. 문서 검색과 답변 생성은 FastAPI가 맡습니다.
+
 ## 구성
 
 ```mermaid
@@ -58,7 +76,9 @@ flowchart LR
 | 정규화 후 가중합 (BM25 4 : 벡터 6) | 0.667 | **0.628** |
 | RRF (현재) | **0.733** | 0.603 |
 
-RRF는 정답 문서를 5위 안에 더 많이 넣었고, 가중합은 정답을 조금 더 앞에 놓았습니다. 문항이 적어 어느 쪽이 확실히 낫다고 보지는 않습니다. 자세한 조건과 한계는 [검색 설계](docs/RETRIEVAL.md)와 [검색 평가](docs/EVALUATION.md)에 있습니다.
+RRF는 정답 문서를 5위 안에 더 많이 넣었고, 가중합은 정답을 조금 더 앞에 놓았습니다. 이 챗봇은 상위 5개 문서를 모두 LLM에 넘겨 답을 만들기 때문에, 정답이 몇 번째인지보다 5개 안에 들어오는지가 더 중요합니다. 그래서 Recall@5를 우선해 RRF를 선택했습니다.
+
+다만 문항이 적어 어느 쪽이 확실히 낫다고 단정하지는 않습니다. 자세한 조건과 한계는 [검색 설계](docs/RETRIEVAL.md)와 [검색 평가](docs/EVALUATION.md)에 있습니다.
 
 ### 3. 이어지는 질문 처리 (멀티턴)
 
