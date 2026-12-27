@@ -100,7 +100,8 @@ def parse_confluence_html(html_content: str, metadata: Dict[str, Any] = None) ->
     # 4. 표(<table>) 구조를 rowspan/colspan까지 반영해 마크다운 표로 보존
     for table in soup.find_all("table"):
         records = _table_to_records(table)
-        table_md = _table_records_to_markdown(records)
+        # 한 줄짜리 표나 머리글만 있는 표는 레코드가 없다. 버리지 않고 글자만 남긴다.
+        table_md = _table_records_to_markdown(records) or table.get_text(" ", strip=True)
         table.replace_with(f"\n\n{table_md}\n\n" if table_md else "")
 
     # 5. 처리하지 않은 나머지 Confluence 네임스페이스 태그(ac:*, ri:* 등)는 내용만 남기고 태그 자체는 제거
@@ -232,11 +233,9 @@ def _table_to_records(table_tag: Tag) -> List[Dict[str, str]]:
     for r in grid:
         r.extend([""] * (max_len - len(r)))
 
-    header_idx = 0
-    for i, tr in enumerate(rows_tag):
-        if tr.find("th"):
-            header_idx = i
-            break
+    # 내용이 있는 첫 행을 머리글로 본다. <th>가 처음 나오는 행으로 정하면, 왼쪽 열만 <th>인
+    # 표에서 둘째 행을 머리글로 잡아 진짜 머리글이 버려진다.
+    header_idx = next((i for i, row in enumerate(grid) if any(c.strip() for c in row)), 0)
 
     header_row = grid[header_idx]
     header_clean: List[str] = []
@@ -256,8 +255,9 @@ def _table_to_records(table_tag: Tag) -> List[Dict[str, str]]:
         has_data = False
         for col_name, value in zip(header_clean, row):
             v = value.strip()
+            # 빈칸도 키를 남긴다. 빼면 행마다 열 구성이 달라진다.
+            rec[col_name] = v
             if v:
-                rec[col_name] = v
                 has_data = True
         if has_data:
             records.append(rec)
@@ -272,7 +272,8 @@ def _table_records_to_markdown(records: List[Dict[str, str]]) -> str:
     if not records:
         return ""
 
-    headers = list(records[0].keys())
+    # 모든 행이 빈 열만 뺀다. 첫 행만 보고 정하면 그 칸이 비었을 때 열이 통째로 사라진다.
+    headers = [h for h in records[0] if any(rec.get(h) for rec in records)]
     lines = ["| " + " | ".join(headers) + " |"]
     lines.append("| " + " | ".join(["---"] * len(headers)) + " |")
 
