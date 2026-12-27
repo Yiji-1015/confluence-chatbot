@@ -1,0 +1,57 @@
+# 키/시크릿
+.env
+.env.bak*
+*.env.local
+.env.txt
+
+# Java
+backend/build/
+backend/.gradle/
+backend/out/
+backend/bin/
+bin/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+frontend/dist/
+
+# 로컬 데이터
+data/
+*.db
+pre/
+pre
+*.pre
+
+# Elasticsearch TLS 인증서 (es-setup이 부트스트랩 시 생성)
+elasticsearch/certs/
+
+# 연습 및 테스트용 폴더 (Git 제외)
+practice/
+.claude/
+
+# Grafana 렌더러로 뽑은 대시보드 이미지. 문서에 붙일 때만 만들고 저장소에는 두지 않는다.
+docs/images/
+
+# 포트폴리오 빌드 중간물
+.codex-build/
+.codex-finalizer/
+
+# Confluence 원본 내보내기 (사내 문서라 저장소에 올리지 않는다)
+confluence_export/
+
+# 채점 결과에는 질문과 문서 제목이 들어 있어 저장소에 올리지 않는다
+eval-results/*
+!eval-results/.gitkeep

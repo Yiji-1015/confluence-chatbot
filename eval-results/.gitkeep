@@ -1,0 +1,1 @@
+채점 결과가 저장되는 자리다. docker-compose.app.yml이 /app/eval-results로 마운트한다.
